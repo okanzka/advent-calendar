@@ -4,14 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title></title>
-<script>
-(function () {
-  var t = null;
-  try { t = localStorage.getItem("beebi-advent-theme"); } catch (e) {}
-  if (t !== "light" && t !== "dark") t = "dark";
-  document.documentElement.setAttribute("data-theme", t);
-})();
-</script>
+<meta name="robots" content="noindex">
 <style>
 :root,[data-theme="dark"]{
   --bg:#182838;--glow:#2C4A68;--ring:#3B5672;--ink:#FFFFFF;--muted:#9FB0C2;
@@ -158,7 +151,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 <div class="legend" id="legend"></div>
 <footer>
   <p id="note"></p>
-  <p>© 2026 BeeBI Consulting GmbH · <a href="https://www.beebi-consulting.com" target="_blank" rel="noopener">beebi-consulting.com</a></p>
+  <p>© 2026 BeeBI Consulting GmbH · <a href="https://www.beebi-consulting.com" target="_blank" rel="noopener">beebi-consulting.com</a> · <a href="https://www.beebi-consulting.com/contact/" target="_blank" rel="noopener">Impressum</a></p>
 </footer>
 
 <div id="ov" hidden>
@@ -375,7 +368,6 @@ const CONTENT_EN = [
 
 (function () {
   const NS = "http://www.w3.org/2000/svg";
-  const KEY_OPENED = "ki-advent-opened", KEY_LANG = "beebi-advent-lang", KEY_THEME = "beebi-advent-theme";
   const SITE = "https://www.beebi-consulting.com";
   const DE = {}, EN = {};
   CONTENT_DE.forEach(c => { DE[c.n] = c; });
@@ -396,8 +388,6 @@ const CONTENT_EN = [
   }
   const rnd = (a, b) => a + Math.random() * (b - a);
   const r2 = v => +v.toFixed(2);
-  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } }
-  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
   // Snowflake: 6 arms, branches at 55 % of arm length, 45° outwards, length 0.4 R
   function flake(R) {
@@ -432,11 +422,9 @@ const CONTENT_EN = [
     return p.join(" ");
   }
 
-  // State
+  // State: kept in memory only; nothing is stored on the visitor's device (§ 25 TDDDG).
   const opened = new Set();
-  try { const raw = load(KEY_OPENED); if (raw) JSON.parse(raw).forEach(n => opened.add(+n)); } catch (e) { /* ignore */ }
-  let lang = load(KEY_LANG);
-  if (lang !== "de" && lang !== "en") lang = /^de/i.test(navigator.language || "") ? "de" : "en";
+  let lang = "de";
   const T = () => I18N[lang];
   const content = n => {
     const base = DE[n];
@@ -653,7 +641,7 @@ const CONTENT_EN = [
       h("div", "lbl", T().warum, y);
       h("p", null, info.warum, y);
     }
-    if (!opened.has(n)) { opened.add(n); store(KEY_OPENED, JSON.stringify([...opened])); }
+    opened.add(n);
     doorEls[n].classList.add("opened");
     card.scrollTop = 0;
   }
@@ -718,13 +706,11 @@ const CONTENT_EN = [
   }
   langBtns.forEach(b => b.addEventListener("click", () => {
     lang = b.dataset.lang;
-    store(KEY_LANG, lang);
     applyLang();
   }));
   themeBtn.addEventListener("click", () => {
     const nextTheme = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", nextTheme);
-    store(KEY_THEME, nextTheme);
     applyThemeLabel();
   });
   // ---------- Markdown download ----------
